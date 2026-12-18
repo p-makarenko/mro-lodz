@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investment Memorandum — MRO Łódź (EPLL) 10 000 m²</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --paper: #0f172a;
+      --paper-2: #16223a;
+      --border: #233554;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 13, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .toolbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-switch {
+      display: flex;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #041322;
+    }
+    .print-btn {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .doc {
+      max-width: 960px;
+      margin: 24px auto 64px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+    }
+    @media (max-width: 640px) {
+      .doc { padding: 20px; margin: 12px; }
+    }
+    .doc-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: var(--paper-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi .v { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .kpi .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    h2 {
+      font-size: 18px;
+      color: var(--accent);
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    p, li { font-size: 14px; color: #cbd5e1; }
+    ul, ol { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; }
+    strong { color: var(--text); }
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(35, 53, 84, 0.55);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 700; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total td {
+      border-top: 2px solid var(--accent);
+      border-bottom: none;
+      font-weight: 800;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* Clean Print / PDF Mode */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .toolbar { display: none !important; }
+      .doc {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: #ffffff !important;
+      }
+      .doc-kicker, h2 { color: #0369a1 !important; border-color: #cbd5e1 !important; }
+      .kpi { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+      .kpi .v { color: #0369a1 !important; }
+      p, li, td { color: #1e293b !important; }
+      strong, h1, tr.total td { color: #0f172a !important; }
+      th, .meta, .kpi .l { color: #475569 !important; }
+      th, td { border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <a class="back-link" href="index.html" data-t="back">← Назад до інтерактивного порталу</a>
+      <div class="controls">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="uk">UA</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="pl">PL</button>
+        </div>
+        <button class="print-btn" onclick="window.print()" data-t="print">🖨️ Друкувати / Зберегти PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <article class="doc">
+    <div class="doc-kicker" data-t="kicker">INVESTMENT MEMORANDUM • CONFIDENTIAL</div>
+    <h1 data-t="title">MRO Łódź (EPLL) — Авіаційний комплекс 10 000 м² + Paint Bay + Line Maintenance</h1>
+    <div class="meta" data-t="meta">
+      Локація: Port Lotniczy Łódź im. Wł. Reymonta (EPLL / LCJ), ul. gen. S. Maczka 35, Польща • Підготовлено для команди проєкту (Іван та Олег), інвесторів, банків та ŁSSE • Грудень 2026
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="v">€24.70M</div><div class="l" data-t="k1">Базовий CAPEX (Greenfield)</div></div>
+      <div class="kpi"><div class="v">€12.5–14M</div><div class="l" data-t="k2">Річна виручка (Рік 3+)</div></div>
+      <div class="kpi"><div class="v">€3.5–4.8M</div><div class="l" data-t="k3">Річна EBITDA (~28–34%)</div></div>
+      <div class="kpi"><div class="v">4.5–7.0 р.</div><div class="l" data-t="k4">Окупність (з/без пільг ŁSSE)</div></div>
+    </div>
+
+    <h2 data-t="s1_h">1. Резюме проєкту (Executive Summary)</h2>
+    <p data-t="s1_p">
+      Проєкт передбачає будівництво з нуля (Greenfield) сучасного сертифікованого за стандартом <strong>EASA Part-145 (ULC Poland)</strong> центру технічного обслуговування вузькофюзеляжних літаків (<strong>Airbus A320ceo/neo та Boeing 737 NG/MAX</strong>) на базі аеропорту Лодзь (EPLL) — географічного центру Польщі на перетині автобанів A1/A2/S14.
+    </p>
+    <ul>
+      <li data-t="s1_l1"><strong>Ангар 10 000 м² (125 × 80 × 20 м):</strong> 3 лінії Base Maintenance (5 400 м²), герметичний Paint Bay (1 800 м²), цехи Backshops (1 200 м²: Sheet Metal, Composites, NDT, Avionics), митний склад / Tool Crib (800 м²) та офіси QA/Engineering (800 м²).</li>
+      <li data-t="s1_l2"><strong>Ранній кешфлоу:</strong> запуск перонного <strong>Line Maintenance 24/7</strong> за 6–9 місяців ще на етапі будівництва ангару.</li>
+      <li data-t="s1_l3"><strong>Податкові пільги:</strong> Польська інвестиційна зона (<strong>ŁSSE / PSI</strong>) та регіональні гранти ЄС дозволяють компенсувати 25–40% прийнятного CAPEX через звільнення від CIT.</li>
+    </ul>
+
+    <h2 data-t="s2_h">2. Аеродром EPLL, рульожки та земля під оренду (Airside)</h2>
+    <ul>
+      <li data-t="s2_l1"><strong>ЗПС 07/25:</strong> 2 500 × 45 м, асфальтобетон, ILS CAT I (RWY 25, 110.500 MHz), без слот-обмежень для перегінних рейсів (ferry flights).</li>
+      <li data-t="s2_l2"><strong>Руліжні доріжки (AIP Poland AD 2 EPLL):</strong> <strong>TWY C</strong> (23 м бетон, <strong>PCN 74 R/B/W/T</strong> — основна важка рульожка під A321neo/B737 MAX і навіть wide-body), <strong>TWY A</strong> (23 м асфальт, PCN 31), TWY B (12 м, GA).</li>
+      <li data-t="s2_l3"><strong>Зона оренди:</strong> північний периметр біля <strong>Apron 1 & 2</strong> (<code>51.725°N, 19.402°E</code>) з прямим виїздом на TWY A/C та під'їздом із вул. Maczka / траси S14. Підтверджений прецедент: <strong>ALL4JETS Technics</strong> орендував ~9 200 м², а аеропорт взяв на себе реконструкцію РД та перону.</li>
+    </ul>
+
+    <h2 data-t="s3_h">3. Детальний кошторис CAPEX (Польща, бенчмарки 2024–2026)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-t="th_item">Стаття CAPEX</th>
+            <th class="num">Min (€M)</th>
+            <th class="num">Base (€M)</th>
+            <th class="num">Max (€M)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td data-t="c1">1. Коробка ангару 10 000 м², фундамент, кран-балки (18–20 м)</td><td class="num">7.00</td><td class="num">8.50</td><td class="num">10.50</td></tr>
+          <tr><td data-t="c2">2. Ангарні ворота (~100 × 14 м, герметичні Megadoor)</td><td class="num">1.10</td><td class="num">1.50</td><td class="num">2.00</td></tr>
+          <tr><td data-t="c3">3. Пожежогасіння NFPA 409 (дренчер + піна F3, насосна, баки)</td><td class="num">1.10</td><td class="num">1.70</td><td class="num">2.60</td></tr>
+          <tr><td data-t="c4">4. Paint Bay 1 800 м² (Downdraft HVAC, VOC/RTO, ATEX)</td><td class="num">3.00</td><td class="num">4.50</td><td class="num">6.50</td></tr>
+          <tr><td data-t="c5">5. З'їзд на РД + бетонний перон (~8 000 м², PCN 55–65)</td><td class="num">1.60</td><td class="num">2.40</td><td class="num">3.40</td></tr>
+          <tr><td data-t="c6">6. Доки (3× A320/B737), крани 5–10 т, 400Hz GPU, GSE</td><td class="num">1.10</td><td class="num">1.85</td><td class="num">2.60</td></tr>
+          <tr><td data-t="c7">7. Цехи Backshops (Sheet Metal, Composites, NDT, Avionics)</td><td class="num">0.80</td><td class="num">1.40</td><td class="num">2.20</td></tr>
+          <tr><td data-t="c8">8. Line Maintenance (2× сервісні вени, GPU, інструмент)</td><td class="num">0.20</td><td class="num">0.35</td><td class="num">0.55</td></tr>
+          <tr><td data-t="c9">9. EASA Part-145 (ULC), MOE, ERP (AMOS/TRAX/OASES), оборотні</td><td class="num">1.50</td><td class="num">2.50</td><td class="num">3.50</td></tr>
+          <tr class="total"><td data-t="c_tot">РАЗОМ GREENFIELD CAPEX (бенчмарки: KTW H4, LOTAMS Rzeszów)</td><td class="num">€17.40M</td><td class="num">€24.70M</td><td class="num">€33.85M</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 data-t="s4_h">4. Річний OPEX (Польща, штат 145 FTE, повна потужність)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-t="th_opex">Стаття OPEX (з урахуванням ZUS +20.5%)</th>
+            <th class="num">Min (€M/yr)</th>
+            <th class="num">Base (€M/yr)</th>
+            <th class="num">Max (€M/yr)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td data-t="o1">Персонал (145 FTE: 25 B1/B2, 85 техніки/маляри, 5 NDT, 15 QA/Plan, 15 адмін)</td><td class="num">4.85</td><td class="num">6.23</td><td class="num">7.97</td></tr>
+          <tr><td data-t="o2">Оренда землі Airside EPLL (~20 000 м², €0.80–2.50/м²/міс)</td><td class="num">0.19</td><td class="num">0.36</td><td class="num">0.60</td></tr>
+          <tr><td data-t="o3">Комунальні та опалення (10 000 м² + Paint Bay AMU/RTO)</td><td class="num">0.45</td><td class="num">0.75</td><td class="num">1.15</td></tr>
+          <tr><td data-t="o4">Страхування (Hangar Keepers Liability €100M+, майно)</td><td class="num">0.10</td><td class="num">0.18</td><td class="num">0.30</td></tr>
+          <tr><td data-t="o5">Витратні матеріали, авіаційні фарби, калібрування, утилізація VOC</td><td class="num">0.70</td><td class="num">1.10</td><td class="num">1.65</td></tr>
+          <tr><td data-t="o6">ERP-ліцензії (AMOS/TRAX/OASES), нагляд ULC та навчання</td><td class="num">0.18</td><td class="num">0.30</td><td class="num">0.50</td></tr>
+          <tr class="total"><td data-t="o_tot">РАЗОМ РІЧНИЙ OPEX (точка беззбитковості ~€55–75/MH)</td><td class="num">€6.47M</td><td class="num">€8.92M</td><td class="num">€12.17M</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 data-t="s5_h">5. План дій на найближчі 60 днів</h2>
+    <ol>
+      <li data-t="a1"><strong>Офіційний запит у Port Lotniczy Łódź (BIP / Правління):</strong> отримати номери кадастрових ділянок (2,0–2,5 га), умови оренди на 20–30 років та підключення до TWY C / Apron 1–2.</li>
+      <li data-t="a2"><strong>Заявка в ŁSSE / PSI:</strong> підтвердити розмір податкової пільги CIT (до 25–40% CAPEX) для проєкту в Лодзі.</li>
+      <li data-t="a3"><strong>Pre-Application в ULC Poland:</strong> узгодити графік EASA Part-145 (Фаза 1: Line Maintenance → Фаза 2: Base + Paint).</li>
+      <li data-t="a4"><strong>LOI з якірними клієнтами та EPC-тендер:</strong> зафіксувати 1–2 контракти на C-check + Paint та зібрати пропозиції від польських генпідрядників (Polimex Mostostal, Budimex, Strabag).</li>
+    </ol>
+  </article>
+
+  <script>
+    const DICT = {
+      uk: {
+        back: '← Назад до інтерактивного порталу', print: '🖨️ Друкувати / Зберегти PDF',
+        kicker: 'INVESTMENT MEMORANDUM • CONFIDENTIAL',
+        title: 'MRO Łódź (EPLL) — Авіаційний комплекс 10 000 м² + Paint Bay + Line Maintenance',
+        meta: 'Локація: Port Lotniczy Łódź im. Wł. Reymonta (EPLL / LCJ), ul. gen. S. Maczka 35, Польща • Підготовлено для команди проєкту (Іван та Олег), інвесторів, банків та ŁSSE • Грудень 2026',
+        k1: 'Базовий CAPEX (Greenfield)', k2: 'Річна виручка (Рік 3+)', k3: 'Річна EBITDA (~28–34%)', k4: 'Окупність (з/без пільг ŁSSE)',
+        s1_h: '1. Резюме проєкту (Executive Summary)',
+        s1_p: 'Проєкт передбачає будівництво з нуля (Greenfield) сучасного сертифікованого за стандартом <strong>EASA Part-145 (ULC Poland)</strong> центру технічного обслуговування вузькофюзеляжних літаків (<strong>Airbus A320ceo/neo та Boeing 737 NG/MAX</strong>) на базі аеропорту Лодзь (EPLL) — географічного центру Польщі на перетині автобанів A1/A2/S14.',
+        s1_l1: '<strong>Ангар 10 000 м² (125 × 80 × 20 м):</strong> 3 лінії Base Maintenance (5 400 м²), герметичний Paint Bay (1 800 м²), цехи Backshops (1 200 м²: Sheet Metal, Composites, NDT, Avionics), митний склад / Tool Crib (800 м²) та офіси QA/Engineering (800 м²).',
+        s1_l2: '<strong>Ранній кешфлоу:</strong> запуск перонного <strong>Line Maintenance 24/7</strong> за 6–9 місяців ще на етапі будівництва ангару.',
+        s1_l3: '<strong>Податкові пільги:</strong> Польська інвестиційна зона (<strong>ŁSSE / PSI</strong>) та регіональні гранти ЄС дозволяють компенсувати 25–40% прийнятного CAPEX через звільнення від CIT.',
+        s2_h: '2. Аеродром EPLL, рульожки та земля під оренду (Airside)',
+        s2_l1: '<strong>ЗПС 07/25:</strong> 2 500 × 45 м, асфальтобетон, ILS CAT I (RWY 25, 110.500 MHz), без слот-обмежень для перегінних рейсів (ferry flights).',
+        s2_l2: '<strong>Руліжні доріжки (AIP Poland AD 2 EPLL):</strong> <strong>TWY C</strong> (23 м бетон, <strong>PCN 74 R/B/W/T</strong> — основна важка рульожка під A321neo/B737 MAX і навіть wide-body), <strong>TWY A</strong> (23 м асфальт, PCN 31), TWY B (12 м, GA).',
+        s2_l3: '<strong>Зона оренди:</strong> північний периметр біля <strong>Apron 1 & 2</strong> (<code>51.725°N, 19.402°E</code>) з прямим виїздом на TWY A/C та під\'їздом із вул. Maczka / траси S14. Підтверджений прецедент: <strong>ALL4JETS Technics</strong> орендував ~9 200 м², а аеропорт взяв на себе реконструкцію РД та перону.',
+        s3_h: '3. Детальний кошторис CAPEX (Польща, бенчмарки 2024–2026)',
+        th_item: 'Стаття CAPEX',
+        c1: '1. Коробка ангару 10 000 м², фундамент, кран-балки (18–20 м)',
+        c2: '2. Ангарні ворота (~100 × 14 м, герметичні Megadoor)',
+        c3: '3. Пожежогасіння NFPA 409 (дренчер + піна F3, насосна, баки)',
+        c4: '4. Paint Bay 1 800 м² (Downdraft HVAC, VOC/RTO, ATEX)',
+        c5: '5. З\'їзд на РД + бетонний перон (~8 000 м², PCN 55–65)',
+        c6: '6. Доки (3× A320/B737), крани 5–10 т, 400Hz GPU, GSE',
+        c7: '7. Цехи Backshops (Sheet Metal, Composites, NDT, Avionics)',
+        c8: '8. Line Maintenance (2× сервісні вени, GPU, інструмент)',
+        c9: '9. EASA Part-145 (ULC), MOE, ERP (AMOS/TRAX/OASES), оборотні',
+        c_tot: 'РАЗОМ GREENFIELD CAPEX (бенчмарки: KTW H4, LOTAMS Rzeszów)',
+        s4_h: '4. Річний OPEX (Польща, штат 145 FTE, повна потужність)',
+        th_opex: 'Стаття OPEX (з урахуванням ZUS +20.5%)',
+        o1: 'Персонал (145 FTE: 25 B1/B2, 85 техніки/маляри, 5 NDT, 15 QA/Plan, 15 адмін)',
+        o2: 'Оренда землі Airside EPLL (~20 000 м², €0.80–2.50/м²/міс)',
+        o3: 'Комунальні та опалення (10 000 м² + Paint Bay AMU/RTO)',
+        o4: 'Страхування (Hangar Keepers Liability €100M+, майно)',
+        o5: 'Витратні матеріали, авіаційні фарби, калібрування, утилізація VOC',
+        o6: 'ERP-ліцензії (AMOS/TRAX/OASES), нагляд ULC та навчання',
+        o_tot: 'РАЗОМ РІЧНИЙ OPEX (точка беззбитковості ~€55–75/MH)',
+        s5_h: '5. План дій на найближчі 60 днів',
+        a1: '<strong>Офіційний запит у Port Lotniczy Łódź (BIP / Правління):</strong> отримати номери кадастрових ділянок (2,0–2,5 га), умови оренди на 20–30 років та підключення до TWY C / Apron 1–2.',
+        a2: '<strong>Заявка в ŁSSE / PSI:</strong> підтвердити розмір податкової пільги CIT (до 25–40% CAPEX) для проєкту в Лодзі.',
+        a3: '<strong>Pre-Application в ULC Poland:</strong> узгодити графік EASA Part-145 (Фаза 1: Line Maintenance → Фаза 2: Base + Paint).',
+        a4: '<strong>LOI з якірними клієнтами та EPC-тендер:</strong> зафіксувати 1–2 контракти на C-check + Paint та зібрати пропозиції від польських генпідрядників (Polimex Mostostal, Budimex, Strabag).'
+      },
+      en: {
+        back: '← Back to Interactive Portal', print: '🖨️ Print / Save PDF',
+        kicker: 'INVESTMENT MEMORANDUM • CONFIDENTIAL',
+        title: 'MRO Łódź (EPLL) — 10,000 m² Narrow-Body Hangar + Paint Bay + Line Maintenance',
+        meta: 'Location: Łódź Władysław Reymont Airport (EPLL / LCJ), ul. gen. S. Maczka 35, Poland • Prepared for Founding Team (Ivan & Oleg), Investors, Banks & ŁSSE • December 2026',
+        k1: 'Base CAPEX (Greenfield)', k2: 'Annual Revenue (Yr 3+)', k3: 'Annual EBITDA (~28–34%)', k4: 'Payback (with/without ŁSSE)',
+        s1_h: '1. Executive Summary',
+        s1_p: 'The project establishes a greenfield, <strong>EASA Part-145 (ULC Poland)</strong> certified narrow-body MRO facility (<strong>Airbus A320ceo/neo & Boeing 737 NG/MAX</strong>) at Łódź Airport (EPLL) — the geographic center of Poland at the A1/A2/S14 motorway crossroads.',
+        s1_l1: '<strong>10,000 m² Hangar (125 × 80 × 20 m):</strong> 3 Base Maintenance bays (5,400 m²), dedicated Paint Bay (1,800 m²), Backshops (1,200 m²: Sheet Metal, Composites, NDT, Avionics), Bonded Stores / Tool Crib (800 m²), and QA/Engineering offices (800 m²).',
+        s1_l2: '<strong>Early Cashflow:</strong> launch of 24/7 apron <strong>Line Maintenance</strong> within 6–9 months during hangar construction.',
+        s1_l3: '<strong>Tax Incentives:</strong> Polish Investment Zone (<strong>ŁSSE / PSI</strong>) and EU regional grants offer 25–40% eligible CAPEX relief via CIT exemptions.',
+        s2_h: '2. EPLL Airfield, Taxiways & Airside Land',
+        s2_l1: '<strong>Runway 07/25:</strong> 2,500 × 45 m, Asphalt-Concrete, ILS CAT I (RWY 25, 110.500 MHz), uncongested ferry-flight access.',
+        s2_l2: '<strong>Taxiways (AIP Poland AD 2 EPLL):</strong> <strong>TWY C</strong> (23 m concrete, <strong>PCN 74 R/B/W/T</strong> — heavy-duty primary taxiway for A321neo/B737 MAX & wide-bodies), <strong>TWY A</strong> (23 m asphalt, PCN 31), TWY B (12 m, GA).',
+        s2_l3: '<strong>Candidate Airside Zone:</strong> northern perimeter near <strong>Apron 1 & 2</strong> (<code>51.725°N, 19.402°E</code>) with direct TWY A/C access and landside entry via ul. Maczka / S14. Proven precedent: <strong>ALL4JETS Technics</strong> leased ~9,200 m² with airport-led taxiway/apron upgrades.',
+        s3_h: '3. Detailed Greenfield CAPEX (Poland 2024–2026 Benchmarks)',
+        th_item: 'CAPEX Item',
+        c1: '1. Steel Hangar Shell 10,000 m², Foundations & Crane Beams (18–20 m)',
+        c2: '2. Hangar Doors (~100 × 14 m, high-seal Megadoor)',
+        c3: '3. Fire Protection NFPA 409 (Deluge + F3 Foam, Pumps, Tanks)',
+        c4: '4. Dedicated Paint Bay 1,800 m² (Downdraft HVAC, VOC/RTO, ATEX)',
+        c5: '5. Airside Taxiway Connector & Concrete Apron (~8,000 m², PCN 55–65)',
+        c6: '6. Docking Systems (3× A320/B737), Cranes 5–10t, 400Hz GPUs, GSE',
+        c7: '7. Backshops Fit-out (Sheet Metal, Composites, NDT, Avionics)',
+        c8: '8. Line Maintenance Setup (2× Service Vans, GPU, Calibrated Tooling)',
+        c9: '9. EASA Part-145 (ULC), MOE, ERP (AMOS/TRAX/OASES) & Working Capital',
+        c_tot: 'TOTAL GREENFIELD CAPEX (Benchmarks: KTW H4, LOTAMS Rzeszów)',
+        s4_h: '4. Annual OPEX (Poland, 145 FTE, Steady State)',
+        th_opex: 'OPEX Category (incl. Polish ZUS +20.5%)',
+        o1: 'Payroll (145 FTE: 25 B1/B2, 85 Techs/Painters, 5 NDT, 15 QA/Plan, 15 Admin)',
+        o2: 'Airside Land Lease EPLL (~20,000 m², €0.80–2.50/m²/mo)',
+        o3: 'Utilities & Heating (10,000 m² + Paint Bay AMU/RTO)',
+        o4: 'Insurance (Hangar Keepers Liability €100M+, Property)',
+        o5: 'Consumables, Aviation Paint/Chemicals, Calibration, VOC Waste',
+        o6: 'ERP Licenses (AMOS/TRAX/OASES), ULC Surveillance & Training',
+        o_tot: 'TOTAL ANNUAL OPEX (Implied break-even ~€55–75/MH)',
+        s5_h: '5. 60-Day Action Plan',
+        a1: '<strong>Formal Inquiry to Port Lotniczy Łódź (BIP / Board):</strong> confirm cadastral parcel IDs (2.0–2.5 ha), 20–30 yr lease terms, and TWY C / Apron 1–2 connection.',
+        a2: '<strong>ŁSSE / PSI Pre-Application:</strong> confirm CIT tax exemption rate (up to 25–40% of CAPEX) in Łódź.',
+        a3: '<strong>ULC Poland Pre-Application:</strong> align EASA Part-145 phased approval (Phase 1: Line → Phase 2: Base + Paint).',
+        a4: '<strong>Anchor LOIs & EPC Tender:</strong> secure 1–2 C-check + Paint LOIs and solicit turnkey bids from Polish EPCs (Polimex Mostostal, Budimex, Strabag).'
+      },
+      pl: {
+        back: '← Powrót do portalu interaktywnego', print: '🖨️ Drukuj / Zapisz PDF',
+        kicker: 'MEMORANDUM INWESTYCYJNE • POUFNE',
+        title: 'MRO Łódź (EPLL) — Kompleks lotniczy 10 000 m² + Paint Bay + Line Maintenance',
+        meta: 'Lokalizacja: Port Lotniczy Łódź im. Wł. Reymonta (EPLL / LCJ), ul. gen. S. Maczka 35 • Przygotowano dla zespołu (Iwan i Oleg), inwestorów, banków oraz ŁSSE • Grudzień 2026',
+        k1: 'Bazowy CAPEX (Greenfield)', k2: 'Roczny przychód (Rok 3+)', k3: 'Roczna EBITDA (~28–34%)', k4: 'Zwrot (z/bez ulg ŁSSE)',
+        s1_h: '1. Podsumowanie wykonawcze (Executive Summary)',
+        s1_p: 'Projekt zakłada budowę od podstaw (Greenfield) nowoczesnego centrum obsługi technicznej samolotów wąskokadłubowych (<strong>Airbus A320ceo/neo i Boeing 737 NG/MAX</strong>) z certyfikacją <strong>EASA Part-145 (ULC Polska)</strong> na lotnisku w Łodzi (EPLL) — w centralnej Polsce, na skrzyżowaniu autostrad A1/A2/S14.',
+        s1_l1: '<strong>Hangar 10 000 m² (125 × 80 × 20 m):</strong> 3 linie Base Maintenance (5 400 m²), hermetyczna malarnia Paint Bay (1 800 m²), warsztaty Backshops (1 200 m²: Sheet Metal, Composites, NDT, Avionics), magazyn celny / Tool Crib (800 m²) oraz biura QA/Engineering (800 m²).',
+        s1_l2: '<strong>Wczesny cashflow:</strong> uruchomienie <strong>Line Maintenance 24/7</strong> na płycie w ciągu 6–9 miesięcy, równolegle z budową hangaru.',
+        s1_l3: '<strong>Ulgi podatkowe:</strong> Polska Strefa Inwestycji (<strong>ŁSSE / PSI</strong>) oraz dotacje UE pozwalają uzyskać zwolnienie z CIT na poziomie 25–40% kwalifikowanego CAPEX.',
+        s2_h: '2. Lotnisko EPLL, drogi kołowania i tereny dzierżawy (Airside)',
+        s2_l1: '<strong>Pas 07/25:</strong> 2 500 × 45 m, asfaltobeton, ILS CAT I (RWY 25, 110.500 MHz), brak ograniczeń slotowych dla lotów technicznych.',
+        s2_l2: '<strong>Drogi kołowania (AIP Polska AD 2 EPLL):</strong> <strong>TWY C</strong> (23 m beton, <strong>PCN 74 R/B/W/T</strong> — główna ciężka droga kołowania dla A321neo/B737 MAX i wide-body), <strong>TWY A</strong> (23 m asfalt, PCN 31), TWY B (12 m, GA).',
+        s2_l3: '<strong>Strefa dzierżawy:</strong> północna część lotniska przy <strong>Apron 1 & 2</strong> (<code>51.725°N, 19.402°E</code>) z bezpośrednim dostępem do TWY A/C i dojazdem od ul. Maczka / S14. Potwierdzony precedens: <strong>ALL4JETS Technics</strong> wydzierżawił ~9 200 m², a lotnisko zadeklarowało przebudowę DK i rozbudowę płyty.',
+        s3_h: '3. Szczegółowy kosztorys CAPEX (Polska, benchmarki 2024–2026)',
+        th_item: 'Pozycja CAPEX',
+        c1: '1. Konstrukcja hangaru 10 000 m², fundamenty, suwnice (18–20 m)',
+        c2: '2. Bramy hangarowe (~100 × 14 m, szczelne Megadoor)',
+        c3: '3. System ppoż. NFPA 409 (zraszacze + piana F3, pompownia, zbiorniki)',
+        c4: '4. Malarnia Paint Bay 1 800 m² (Downdraft HVAC, VOC/RTO, ATEX)',
+        c5: '5. Zjazd na DK + płyta betonowa (~8 000 m², PCN 55–65)',
+        c6: '6. Doki (3× A320/B737), suwnice 5–10 t, 400Hz GPU, GSE',
+        c7: '7. Warsztaty Backshops (Sheet Metal, Composites, NDT, Avionics)',
+        c8: '8. Line Maintenance (2× vany serwisowe, GPU, narzędzia)',
+        c9: '9. EASA Part-145 (ULC), MOE, ERP (AMOS/TRAX/OASES) i kapitał obrotowy',
+        c_tot: 'RAZEM GREENFIELD CAPEX (Benchmarki: KTW H4, LOTAMS Rzeszów)',
+        s4_h: '4. Roczny OPEX (Polska, 145 FTE, pełna moc)',
+        th_opex: 'Pozycja OPEX (z narzutami ZUS +20.5%)',
+        o1: 'Wynagrodzenia (145 FTE: 25 B1/B2, 85 mechanicy/lakiernicy, 5 NDT, 15 QA/Plan, 15 admin)',
+        o2: 'Dzierżawa gruntu Airside EPLL (~20 000 m², €0.80–2.50/m²/mies.)',
+        o3: 'Media i ogrzewanie (10 000 m² + Paint Bay AMU/RTO)',
+        o4: 'Ubezpieczenie (Hangar Keepers Liability €100M+, majątek)',
+        o5: 'Materiały eksploatacyjne, farby lotnicze, kalibracja, utylizacja VOC',
+        o6: 'Licencje ERP (AMOS/TRAX/OASES), nadzór ULC i szkolenia',
+        o_tot: 'RAZEM ROCZNY OPEX (próg rentowności ~€55–75/MH)',
+        s5_h: '5. Plan działań na najbliższe 60 dni',
+        a1: '<strong>Oficjalne zapytanie do Portu Lotniczego Łódź (BIP / Zarząd):</strong> numery działek (2,0–2,5 ha), warunki dzierżawy na 20–30 lat oraz włączenie do TWY C / Apron 1–2.',
+        a2: '<strong>Wniosek do ŁSSE / PSI:</strong> potwierdzenie poziomu ulgi CIT (do 25–40% CAPEX) w Łodzi.',
+        a3: '<strong>Pre-Application w ULC Polska:</strong> uzgodnienie harmonogramu EASA Part-145 (Faza 1: Line → Faza 2: Base + Paint).',
+        a4: '<strong>LOI z klientami kotwicznymi i przetarg EPC:</strong> 1–2 kontrakty C-check + Paint oraz oferty od polskich generalnych wykonawców (Polimex Mostostal, Budimex, Strabag).'
+      }
+    };
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const d = DICT[lang];
+        document.querySelectorAll('[data-t]').forEach(el => {
+          const k = el.dataset.t;
+          if (d[k]) el.innerHTML = d[k];
+        });
+      });
+    });
+  </script>
+</body>
+</html>

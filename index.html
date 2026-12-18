@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MRO Łódź (EPLL) — 10 000 m² Hangar + Paint Bay + Line Maintenance</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #16223a;
+      --border: #233554;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #132342 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 13, 25, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 16px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .lang-switch {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #041322;
+    }
+
+    /* Container */
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 16px;
+      margin: 0 0 22px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hero-visual {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .hero-visual img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+    .visual-tabs {
+      display: flex;
+      border-top: 1px solid var(--border);
+    }
+    .visual-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .visual-tab.active {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    /* Sections */
+    section { margin-top: 44px; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.01em;
+    }
+    .sec-desc {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Cards Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .map-grid { grid-template-columns: 1fr !important; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--accent);
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .card li { margin-bottom: 6px; }
+    .card strong { color: var(--text); }
+
+    /* Interactive Hangar Blueprint */
+    .blueprint-wrap {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .blueprint-wrap { grid-template-columns: 1fr; }
+    }
+    .svg-box {
+      background: #091326;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .zone {
+      cursor: pointer;
+      transition: opacity 0.15s, stroke-width 0.15s;
+    }
+    .zone:hover { opacity: 0.92; }
+    .zone.active rect {
+      stroke: #ffffff !important;
+      stroke-width: 3 !important;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+    }
+    .spec-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .spec-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .spec-title { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+    .spec-area { font-size: 28px; font-weight: 800; color: var(--green); margin: 0 0 12px; }
+    .spec-list { padding-left: 18px; color: var(--muted); font-size: 14px; margin: 0; }
+    .spec-list li { margin-bottom: 6px; }
+
+    /* Financial Model */
+    .fin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .fin-grid { grid-template-columns: 1fr; }
+    }
+    .slider-row {
+      margin-bottom: 16px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .slider-top span:last-child {
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .fin-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .fin-kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .fin-kpi .v {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .fin-kpi .l {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chart-box {
+      background: #091326;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* Roadmap */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .roadmap { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .roadmap { grid-template-columns: 1fr; }
+    }
+    .phase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .phase-m {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .phase h4 { margin: 0 0 8px; font-size: 15px; }
+    .phase p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>MRO ŁÓDŹ • EPLL</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#airport" data-i18n="nav_airport">Аеропорт EPLL</a>
+        <a href="#blueprint" data-i18n="nav_blueprint">План ангару</a>
+        <a href="#finance" data-i18n="nav_finance">Фінмодель</a>
+        <a href="#roadmap" data-i18n="nav_roadmap">Дорожня карта</a>
+        <a href="investor.html" style="color:var(--green);">📄 Інвест-меморандум (PDF)</a>
+      </nav>
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="uk">UA</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="pl">PL</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <div class="hero">
+      <div>
+        <div class="pill" data-i18n="hero_pill">Greenfield • EASA Part-145 (ULC Poland) • Narrow-Body</div>
+        <h1 data-i18n="hero_title">Авіаційний MRO-комплекс у Лодзі: 10 000 м² + Paint Bay + Line</h1>
+        <p class="hero-sub" data-i18n="hero_sub">
+          Інтерактивна інженерно-фінансова концепція для команди проєкту (Іван та Олег): 3 лінії Base Maintenance (A320 / B737 NG & MAX), герметичний Paint Bay, повний комплект цехів та перонний Line Maintenance.
+        </p>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-val">10 000 m²</div>
+            <div class="kpi-lbl" data-i18n="kpi_area">Ангар (125 × 80 м)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">3 + 1</div>
+            <div class="kpi-lbl" data-i18n="kpi_bays">Base + Paint Bay</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">2 500 m</div>
+            <div class="kpi-lbl" data-i18n="kpi_rwy">ЗПС EPLL (RWY 07/25)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">Part-145</div>
+            <div class="kpi-lbl" data-i18n="kpi_cert">ULC Poland / EASA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img id="heroImg" src="assets/hangar_exterior.jpg" alt="MRO Łódź Hangar Render" />
+        <div class="visual-tabs">
+          <button class="visual-tab active" data-img="assets/hangar_exterior.jpg" data-i18n="tab_ext">Екстер'єр + Line Apron</button>
+          <button class="visual-tab" data-img="assets/hangar_interior.jpg" data-i18n="tab_int">Інтер'єр + Paint Bay</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AIRPORT EPLL -->
+    <section id="airport">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="sec_airport">Локація: Łódź Władysław Reymont Airport (EPLL / LCJ)</h2>
+          <p class="sec-desc" data-i18n="sec_airport_desc">Фактичні технічні параметри аеродрому та стратегічні переваги для Greenfield MRO.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3 data-i18n="card_rwy_t">ЗПС та навігація</h3>
+          <ul>
+            <li><strong>RWY 07/25:</strong> 2 500 × 45 м (асфальтобетон), без обмежень для A320neo / B737 MAX та B757F.</li>
+            <li><strong>ILS CAT I</strong> на RWY 25 (110.500 MHz), LOZ VOR/DME (112.400 MHz), PAPI на RWY 07.</li>
+            <li><strong>Слот-свобода:</strong> на відміну від Варшави (WAW), відсутня черга на перегінні рейси (ferry flights).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 data-i18n="card_loc_t">Логістика та кадри</h3>
+          <ul>
+            <li><strong>Серце Польщі:</strong> перетин автобанів <strong>A1 та A2</strong> — 1,5 год до Варшави, зручна доставка запчастин з ЄС.</li>
+            <li><strong>Кадровий резерв:</strong> Лодзька політехніка + конкурентніші зарплати, ніж у Варшаві чи Західній Європі.</li>
+            <li><strong>Прецедент EPLL:</strong> аеропорт уже виділяв ділянки (~1 га) під MRO (кейс ALL4JETS) і готовий адаптувати РД/перон.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 data-i18n="card_scope_t">Конфігурація за брифом</h3>
+          <ul>
+            <li><strong>Флот:</strong> Narrow-Body (Airbus A320ceo/neo, Boeing 737 NG & MAX).</li>
+            <li><strong>Base + Paint:</strong> 3 лінії C/D-check + 1 герметичний <strong>Paint Bay</strong> (висока маржа на перефарбуванні).</li>
+            <li><strong>Backshops + Line:</strong> Sheet Metal, Composites, NDT, Avionics + щоденний Line Maintenance на пероні.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Satellite Map + Taxiways & Airside Land -->
+      <div class="card" style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0;">Супутникова карта аеродрому EPLL, рульожки (AIP Poland) та зони оренди землі</h3>
+            <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">Північний периметр (Apron 1/2 + TWY A/C, вул. Maczka 35) — прямий виїзд по рульожці + податкові пільги ŁSSE / PSI.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="https://www.google.com/maps/@51.7245,19.4015,1550m/data=!3m1!1e3" target="_blank" style="background:var(--accent); color:#041322; text-decoration:none; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700;">🛰️ Google Супутник (EPLL)</a>
+            <a href="https://mapy.geoportal.gov.pl/imap/Imgp_2.html?gpmap=gp0" target="_blank" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); text-decoration:none; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700;">🗺️ Geoportal (Кадастр PL)</a>
+            <a href="https://www.lodz-airport.pl/" target="_blank" style="background:var(--surface-2); color:var(--text); border:1px solid var(--border); text-decoration:none; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700;">✈️ Port Lotniczy Łódź</a>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.25fr 0.75fr; gap:16px;" class="map-grid">
+          <div style="border-radius:12px; overflow:hidden; border:1px solid var(--border); min-height:360px; position:relative;">
+            <div id="epllMap" style="width:100%; height:360px; background:#091326;"></div>
+            <div style="position:absolute; bottom:10px; left:10px; z-index:500; background:rgba(7,13,25,0.88); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:11px; display:flex; gap:10px; flex-wrap:wrap;">
+              <span><b style="color:#22c55e;">■</b> Зона A (Пріоритет MRO 2.2 га)</span>
+              <span><b style="color:#f59e0b;">■</b> Зона B (Схід / ALL4JETS)</span>
+              <span><b style="color:#38bdf8;">━</b> ЗПС 07/25 + TWY C (PCN 74)</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px;">
+              <div style="color:var(--accent); font-weight:800; margin-bottom:6px;">Руліжні доріжки (AIP Poland AD 2 EPLL)</div>
+              <ul style="margin:0; padding-left:16px; color:var(--muted);">
+                <li><strong style="color:var(--green);">TWY C:</strong> 23 м бетон, <strong>PCN 74 R/B/W/T</strong> — основна важка рульожка (A321 / B737 MAX / Wide-body).</li>
+                <li><strong>TWY A:</strong> 23 м асфальт, <strong>PCN 31 F/B/X/T</strong> — з'єднує ЗПС зі східним пероном.</li>
+                <li><strong>TWY B:</strong> 12 м асфальт, PCN 14 — лише легка авіація (GA).</li>
+              </ul>
+            </div>
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px;">
+              <div style="color:var(--amber); font-weight:800; margin-bottom:6px;">Зона оренди під MRO (Airside)</div>
+              <ul style="margin:0; padding-left:16px; color:var(--muted);">
+                <li><strong>Кандидат-зона:</strong> північ від ЗПС 07/25 біля <strong>Apron 1 & 2</strong> (<code>51.725°N, 19.402°E</code>), заїзд з вул. Maczka / траси S14.</li>
+                <li><strong>Прецедент ALL4JETS:</strong> оренда ~9 200 м² під ангар 5 000 м²; аеропорт взяв на себе реконструкцію РД та розширення перону.</li>
+                <li><strong>Пільги:</strong> Польська інвестиційна зона (<strong>ŁSSE / PSI</strong>) дає звільнення від CIT до 25–40% CAPEX.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE BLUEPRINT -->
+    <section id="blueprint">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="sec_bp">Інтерактивний план ангару 10 000 м² (125 × 80 м)</h2>
+          <p class="sec-desc" data-i18n="sec_bp_desc">Натисніть на будь-яку зону на схемі, щоб побачити площу, обладнання та вимоги EASA Part-145.</p>
+        </div>
+      </div>
+      <div class="blueprint-wrap">
+        <div class="svg-box">
+          <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+            <!-- Grid background -->
+            <rect x="0" y="0" width="800" height="500" fill="#091326" rx="10"/>
+            <!-- Hangar Outer Wall -->
+            <rect x="20" y="20" width="760" height="360" fill="#0f1d36" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="32" y="40" fill="#94a3b8" font-size="12" font-weight="700">GREENFIELD HANGAR FOOTPRINT: 125 m × 80 m = 10 000 m² (CLEAR HEIGHT 18–20 m)</text>
+
+            <!-- Backshops (Top Left) -->
+            <g class="zone" data-zone="backshops">
+              <rect x="35" y="55" width="330" height="80" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+              <text x="50" y="88" fill="#f8fafc" font-size="14" font-weight="700">BACKSHOPS (1 200 m²)</text>
+              <text x="50" y="110" fill="#cbd5e1" font-size="11">Sheet Metal • Composites • NDT • Avionics</text>
+            </g>
+
+            <!-- Stores & Tool Crib (Top Mid) -->
+            <g class="zone" data-zone="stores">
+              <rect x="375" y="55" width="195" height="80" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+              <text x="390" y="88" fill="#f8fafc" font-size="14" font-weight="700">STORES (800 m²)</text>
+              <text x="390" y="110" fill="#cbd5e1" font-size="11">Bonded • Quarantine • Tool Crib</text>
+            </g>
+
+            <!-- Offices & QA Mezzanine (Top Right) -->
+            <g class="zone" data-zone="offices">
+              <rect x="580" y="55" width="185" height="80" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+              <text x="595" y="88" fill="#f8fafc" font-size="14" font-weight="700">OFFICES (800 m²)</text>
+              <text x="595" y="110" fill="#cbd5e1" font-size="11">Engineering • QA • Part-145</text>
+            </g>
+
+            <!-- Base Maintenance Bays 1-3 -->
+            <g class="zone active" data-zone="base">
+              <rect x="35" y="148" width="535" height="218" rx="6" fill="#102544" stroke="#38bdf8" stroke-width="2"/>
+              <text x="50" y="172" fill="#38bdf8" font-size="14" font-weight="800">BASE MAINTENANCE — 3× NARROW-BODY BAYS (5 400 m²)</text>
+              <!-- Stylized Aircraft silhouettes -->
+              <g fill="#38bdf8" opacity="0.28">
+                <!-- Plane 1 -->
+                <path d="M125 200 L133 200 L135 250 L185 272 L185 282 L135 270 L133 315 L155 326 L155 334 L129 327 L103 334 L103 326 L125 315 L123 270 L73 282 L73 272 L123 250 Z"/>
+                <!-- Plane 2 -->
+                <path d="M300 200 L308 200 L310 250 L360 272 L360 282 L310 270 L308 315 L330 326 L330 334 L304 327 L278 334 L278 326 L300 315 L298 270 L248 282 L248 272 L298 250 Z"/>
+                <!-- Plane 3 -->
+                <path d="M475 200 L483 200 L485 250 L535 272 L535 282 L485 270 L483 315 L505 326 L505 334 L479 327 L453 334 L453 326 L475 315 L473 270 L423 282 L423 272 L473 250 Z"/>
+              </g>
+              <text x="95" y="354" fill="#e2e8f0" font-size="11" font-weight="700">BAY 1: A320neo</text>
+              <text x="270" y="354" fill="#e2e8f0" font-size="11" font-weight="700">BAY 2: B737 MAX</text>
+              <text x="445" y="354" fill="#e2e8f0" font-size="11" font-weight="700">BAY 3: A321 / C-Check</text>
+            </g>
+
+            <!-- Dedicated Paint Bay -->
+            <g class="zone" data-zone="paint">
+              <rect x="580" y="148" width="185" height="218" rx="6" fill="#231538" stroke="#a855f7" stroke-width="2"/>
+              <text x="595" y="172" fill="#c084fc" font-size="14" font-weight="800">PAINT BAY (1 800 m²)</text>
+              <path d="M670 205 L678 205 L680 252 L726 274 L726 284 L680 272 L678 315 L698 325 L698 333 L674 326 L650 333 L650 325 L670 315 L668 272 L622 284 L622 274 L668 252 Z" fill="#a855f7" opacity="0.32"/>
+              <text x="596" y="354" fill="#e9d5ff" font-size="11" font-weight="700">Downdraft • VOC • ATEX</text>
+            </g>
+
+            <!-- Apron / Line Maintenance -->
+            <g class="zone" data-zone="line">
+              <rect x="20" y="395" width="760" height="88" rx="6" fill="#0d211d" stroke="#22c55e" stroke-width="2"/>
+              <text x="38" y="426" fill="#4ade80" font-size="15" font-weight="800">APRON — LINE MAINTENANCE ZONE (EPLL TAXIWAY ACCESS)</text>
+              <text x="38" y="452" fill="#bbf7d0" font-size="12">Transit / Daily / Weekly / A-Checks • GPU 400Hz • Air Start • Mobile Service Van • 24/7 Operations</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="spec-panel" id="specPanel">
+          <div>
+            <span class="spec-tag" id="specTag">BASE MAINTENANCE</span>
+            <h3 class="spec-title" id="specTitle">3 лінії Narrow-Body (C/D-Check)</h3>
+            <div class="spec-area" id="specArea">5 400 м²</div>
+            <ul class="spec-list" id="specList"></ul>
+          </div>
+          <div style="font-size:12px; color:var(--muted); border-top:1px solid var(--border); padding-top:12px;">
+            💡 Клікніть на іншу зону на кресленні (Paint Bay, Backshops, Stores, Offices або Line Maintenance), щоб переглянути специфікацію.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINANCIAL MODEL -->
+    <section id="finance">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="sec_fin">Інтерактивна фінансова модель (CAPEX / EBITDA / Payback)</h2>
+          <p class="sec-desc" data-i18n="sec_fin_desc">Крутіть повзунки — модель миттєво перераховує виручку, EBITDA та окупність на 10 років.</p>
+        </div>
+      </div>
+
+      <div class="fin-grid">
+        <div class="card">
+          <div class="slider-row">
+            <div class="slider-top"><span data-i18n="sl_capex">CAPEX (Greenfield + Paint Bay + Доки)</span><span id="valCapex">€24.7M</span></div>
+            <input type="range" id="inCapex" min="15" max="38" step="0.1" value="24.7" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span data-i18n="sl_rate">Ставка Man-Hour (Base Maintenance)</span><span id="valRate">€82 / год</span></div>
+            <input type="range" id="inRate" min="65" max="110" step="1" value="82" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span data-i18n="sl_util">Завантаження 3-х ліній ангару</span><span id="valUtil">80%</span></div>
+            <input type="range" id="inUtil" min="50" max="95" step="5" value="80" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span data-i18n="sl_paint">Фарбування літаків (Paint Bay / рік)</span><span id="valPaint">14 бортів</span></div>
+            <input type="range" id="inPaint" min="6" max="24" step="1" value="14" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-top"><span data-i18n="sl_line">Line Maintenance (обслуговувань / міс)</span><span id="valLine">80 / міс</span></div>
+            <input type="range" id="inLine" min="20" max="160" step="10" value="80" />
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin:12px 0 0;">
+            * Базова оцінка: ~48 000 проданих man-hours/рік на 1 лінію при 100% завантаженні (2 зміни), середній чек Paint Bay €110k, EBITDA-маржа ~26–30% після виходу на потужність (рік 2+).
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="fin-kpis">
+            <div class="fin-kpi">
+              <div class="v" id="outRev" style="color:var(--accent)">€11.9M</div>
+              <div class="l" data-i18n="kpi_rev">Річна виручка (при виході на потужність)</div>
+            </div>
+            <div class="fin-kpi">
+              <div class="v" id="outEbitda" style="color:var(--green)">€3.3M</div>
+              <div class="l" data-i18n="kpi_ebitda">Річна EBITDA (~28%)</div>
+            </div>
+            <div class="fin-kpi">
+              <div class="v" id="outPayback" style="color:var(--amber)">7.2 р.</div>
+              <div class="l" data-i18n="kpi_payback">Окупність (Payback Period)</div>
+            </div>
+            <div class="fin-kpi">
+              <div class="v" id="outCum10" style="color:var(--text)">+€8.5M</div>
+              <div class="l" data-i18n="kpi_cum10">Накопичений чистий потік (10 років)</div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px;" data-i18n="chart_title">
+              Накопичений грошовий потік (Cumulative Cashflow, €M) — Роки 1–10
+            </div>
+            <svg id="cashChart" viewBox="0 0 560 190" style="width:100%; height:auto;"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Up CAPEX & OPEX Breakdown (2024-2026 Polish Benchmarks) -->
+      <div class="card" style="margin-top:18px;">
+        <h3 style="margin-bottom:6px;" data-i18n="capex_break_t">Детальний кошторис CAPEX з нуля (Польща, бенчмарки 2024–2026: KTW H4, LOTAMS Rzeszów)</h3>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Повний розрахунок Greenfield 10 000 м² + Paint Bay 1 800 м² + РД-з'їзд + Part-145. Пільги ŁSSE / гранти ЄС можуть покрити 25–40% CAPEX.</p>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border); color:var(--muted); text-align:left;">
+                <th style="padding:8px;">Стаття CAPEX</th>
+                <th style="padding:8px;">Технічна специфікація</th>
+                <th style="padding:8px; text-align:right;">Min</th>
+                <th style="padding:8px; text-align:right; color:var(--accent);">Base</th>
+                <th style="padding:8px; text-align:right;">Max</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>1. Коробка ангару (10 000 м²)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Металоконструкції 18–20 м, фундамент, кран-балки, інженерія (€700–1 050/м²)</td>
+                <td style="padding:7px 8px; text-align:right;">€7.00M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€8.50M</td>
+                <td style="padding:7px 8px; text-align:right;">€10.50M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>2. Ангарні ворота (~100×14 м)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">1 400 м² розсувні / вертикальні Megadoor (герметичні для Paint Bay)</td>
+                <td style="padding:7px 8px; text-align:right;">€1.10M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€1.50M</td>
+                <td style="padding:7px 8px; text-align:right;">€2.00M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>3. Пожежогасіння (NFPA 409)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Дренчерна система + безфторна піна F3, насосна, резервуари, дренаж</td>
+                <td style="padding:7px 8px; text-align:right;">€1.10M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€1.70M</td>
+                <td style="padding:7px 8px; text-align:right;">€2.60M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>4. Paint Bay (1 800 м² під ключ)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Downdraft HVAC 250–400 тис. м³/год, VOC + RTO фільтрація, ATEX світло/опалення</td>
+                <td style="padding:7px 8px; text-align:right;">€3.00M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€4.50M</td>
+                <td style="padding:7px 8px; text-align:right;">€6.50M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>5. З'їзд на РД + бетонний перон</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">~8 000 м², бетон 350–400 мм (PCN 55–65 під A321neo/B737 MAX), водовідвід, вогні</td>
+                <td style="padding:7px 8px; text-align:right;">€1.60M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€2.40M</td>
+                <td style="padding:7px 8px; text-align:right;">€3.40M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>6. Доки, крани, 400Hz GPU, GSE</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">3 комплекти доків A320/B737, 2× крани 5–10 т, 3× GPU 90kVA, домкрати, тягач</td>
+                <td style="padding:7px 8px; text-align:right;">€1.10M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€1.85M</td>
+                <td style="padding:7px 8px; text-align:right;">€2.60M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>7. Цехи (Backshops) + Tool Crib</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Sheet Metal, Composites clean room, NDT (UT/ET/MPI/X-Ray), Avionics/Battery</td>
+                <td style="padding:7px 8px; text-align:right;">€0.80M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€1.40M</td>
+                <td style="padding:7px 8px; text-align:right;">€2.20M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>8. Line Maintenance (2 вени)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">2× обладнані сервісні вени, мобільний GPU, калібрований інструмент, AOG-кіт</td>
+                <td style="padding:7px 8px; text-align:right;">€0.20M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€0.35M</td>
+                <td style="padding:7px 8px; text-align:right;">€0.55M</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:7px 8px;"><strong>9. EASA Part-145, ERP та оборотні</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">ULC Poland, MOE, ERP (OASES/TRAX/AMOS), стартові витратні та 3–6 міс. WC</td>
+                <td style="padding:7px 8px; text-align:right;">€1.50M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€2.50M</td>
+                <td style="padding:7px 8px; text-align:right;">€3.50M</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px; color:var(--accent);"><strong>РАЗОМ GREENFIELD CAPEX</strong></td>
+                <td style="padding:10px 8px; color:var(--muted);">Без викупу землі (довгострокова оренда в EPLL 15–30 років)</td>
+                <td style="padding:10px 8px; text-align:right; font-weight:700;">€17.40M</td>
+                <td style="padding:10px 8px; text-align:right; font-weight:800; font-size:15px; color:var(--accent);">€24.70M</td>
+                <td style="padding:10px 8px; text-align:right; font-weight:700;">€33.85M</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Annual OPEX Breakdown -->
+      <div class="card" style="margin-top:18px;">
+        <h3 style="margin-bottom:6px;">Річний OPEX (Польща, штат 145 FTE, вихід на повну потужність)</h3>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">Розрахунок з урахуванням польських податків роботодавця (ZUS +20.5%, курс 4.30 PLN/EUR). Точка беззбитковості: ~€55–75 / man-hour.</p>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border); color:var(--muted); text-align:left;">
+                <th style="padding:8px;">Стаття OPEX</th>
+                <th style="padding:8px;">Штат / деталі</th>
+                <th style="padding:8px; text-align:right;">Min / рік</th>
+                <th style="padding:8px; text-align:right; color:var(--green);">Base / рік</th>
+                <th style="padding:8px; text-align:right;">Max / рік</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>Персонал (ФОП + ZUS)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">145 FTE: 25× B1/B2 (€3.7–5.8k), 85× механіки/маляри, 5× NDT, 15× QA/Planning, 15× адмін</td>
+                <td style="padding:7px 8px; text-align:right;">€4.85M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€6.23M</td>
+                <td style="padding:7px 8px; text-align:right;">€7.97M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>Оренда землі (Airside EPLL)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">~20 000 м² (ангар + перон), €0.80–2.50 /м²/міс</td>
+                <td style="padding:7px 8px; text-align:right;">€0.19M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€0.36M</td>
+                <td style="padding:7px 8px; text-align:right;">€0.60M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>Комунальні та опалення</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Опалення 10 000 м² + газ/електрика для Paint Bay AMU & RTO взимку</td>
+                <td style="padding:7px 8px; text-align:right;">€0.45M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€0.75M</td>
+                <td style="padding:7px 8px; text-align:right;">€1.15M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>Страхування (Hangar Keepers)</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Ліміт €100M+ Hangar Keepers Liability, майно, буксирування</td>
+                <td style="padding:7px 8px; text-align:right;">€0.10M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€0.18M</td>
+                <td style="padding:7px 8px; text-align:right;">€0.30M</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(35,53,84,0.45);">
+                <td style="padding:7px 8px;"><strong>Витратні, фарба, калібрування</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Авіаційні фарби/змивки, утилізація VOC, сервіс кранів і пожежки</td>
+                <td style="padding:7px 8px; text-align:right;">€0.70M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€1.10M</td>
+                <td style="padding:7px 8px; text-align:right;">€1.65M</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:7px 8px;"><strong>ERP, ULC-нагляд та навчання</strong></td>
+                <td style="padding:7px 8px; color:var(--muted);">Ліцензії AMOS/TRAX/OASES, збори ULC, type-rating та recurrent</td>
+                <td style="padding:7px 8px; text-align:right;">€0.18M</td>
+                <td style="padding:7px 8px; text-align:right; font-weight:700;">€0.30M</td>
+                <td style="padding:7px 8px; text-align:right;">€0.50M</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 8px; color:var(--green);"><strong>РАЗОМ РІЧНИЙ OPEX</strong></td>
+                <td style="padding:10px 8px; color:var(--muted);">При виручці €12–14M/рік дає чисту EBITDA €3.1–5.0M/рік</td>
+                <td style="padding:10px 8px; text-align:right; font-weight:700;">€6.47M</td>
+                <td style="padding:10px 8px; text-align:right; font-weight:800; font-size:15px; color:var(--green);">€8.92M</td>
+                <td style="padding:10px 8px; text-align:right; font-weight:700;">€12.17M</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="roadmap">
+      <div class="sec-head">
+        <div>
+          <h2 data-i18n="sec_road">Дорожня карта Greenfield-запуску (0 → 36 місяців)</h2>
+          <p class="sec-desc" data-i18n="sec_road_desc">Поетапний вихід на виручку: спочатку Line Maintenance (ранній кешфлоу), паралельно будівництво ангару.</p>
+        </div>
+      </div>
+      <div class="roadmap">
+        <div class="phase">
+          <div class="phase-m">M01 – M06</div>
+          <h4 data-i18n="p1_t">Земля, проєкт та ULC</h4>
+          <p data-i18n="p1_d">Довгостроковий договір оренди ділянки на EPLL (~2–2,5 га), проєктування 10 000 м² + Paint Bay, подача заявки в ULC Poland на EASA Part-145 (Line).</p>
+        </div>
+        <div class="phase">
+          <div class="phase-m">M07 – M18</div>
+          <h4 data-i18n="p2_t">Старт Line + Будівництво</h4>
+          <p data-i18n="p2_d">Отримання Part-145 Line Maintenance та перша виручка на пероні. Паралельно — фундамент, металоконструкції ангару, підведення РД та інженерії.</p>
+        </div>
+        <div class="phase">
+          <div class="phase-m">M19 – M26</div>
+          <h4 data-i18n="p3_t">Доки, Paint Bay та кадри</h4>
+          <p data-i18n="p3_d">Монтаж доків (A320/B737), систем вентиляції/VOC у Paint Bay, обладнання цехів (NDT/Sheet Metal/Avionics), найм B1/B2 інженерів, впровадження ERP (AMOS/TRAX).</p>
+        </div>
+        <div class="phase">
+          <div class="phase-m">M27 – M36</div>
+          <h4 data-i18n="p4_t">Аудит Base + Перший C-Check</h4>
+          <p data-i18n="p4_d">Розширення схвалення EASA Part-145 на Base Maintenance та Paint. Запуск 1–2 ліній, вихід на 3 лінії + 14 фарбувань/рік до 36-го місяця.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>MRO Łódź (EPLL) • Підготовлено для Івана та Олега</div>
+      <div>EASA Part-145 Concept • 10 000 m² Greenfield + Paint Bay + Line Maintenance</div>
+    </footer>
+  </main>
+
+  <script>
+    // Visual switcher
+    const heroImg = document.getElementById('heroImg');
+    document.querySelectorAll('.visual-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.visual-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        heroImg.src = btn.dataset.img;
+      });
+    });
+
+    // Blueprint interactive specs
+    const ZONES = {
+      base: {
+        tag: 'BASE MAINTENANCE',
+        title: '3 лінії Narrow-Body (C/D-Check)',
+        area: '5 400 м²',
+        items: [
+          'Одночасне розміщення 3-х ПС класу Airbus A320ceo/neo або Boeing 737 NG/MAX.',
+          'Стаціонарні/мобільні хвостові доки (Tail Docks), носові та фюзеляжні риштування.',
+          'Мостові крани (5–10 т), підлогові лючки 400Hz / стиснене повітря / вакуум.',
+          'Потужність: до 144 000 man-hours/рік у 2-змінному графіку.'
+        ]
+      },
+      paint: {
+        tag: 'DEDICATED PAINT BAY',
+        title: 'Герметична камера фарбування ПС',
+        area: '1 800 м²',
+        items: [
+          'Ізольований бокс під A321 / B737 MAX 10 із клімат-контролем (температура/вологість).',
+          'Потужна downdraft-вентиляція, фільтрація VOC, вибухозахищене освітлення (ATEX).',
+          'Висока маржинальність: €90k–€130k за 1 борт (цикл 10–14 днів, до 20+ бортів/рік).',
+          'Дозволяє робити повний End-of-Lease пакет: C-check + перефарбування в одному місці.'
+        ]
+      },
+      backshops: {
+        tag: 'COMPONENT & STRUCTURAL SHOPS',
+        title: 'Цехи (Sheet Metal, Composites, NDT, Avionics)',
+        area: '1 200 м²',
+        items: [
+          'Sheet Metal & Structures: гільйотини, листогиби, термообробка, ремонт обшивки.',
+          'Composites: чиста зона (clean room) з контролем температури й вологості, автоклав/печі.',
+          'NDT Lab: ультразвук, вихрові струми, магнітопорошковий та рентген-контроль.',
+          'Avionics & Battery Shop: тестування блоків, калібрування, обслуговування Ni-Cd/Li-Ion.'
+        ]
+      },
+      stores: {
+        tag: 'LOGISTICS & TOOLING',
+        title: 'Склади, митна зона та Tool Crib',
+        area: '800 м²',
+        items: [
+          'Bonded Warehouse (митний склад) для безмитного ввезення запчастин під іноземні борти.',
+          'Окремі зони Receiving Inspection, Serviceable, Unserviceable та Quarantine (вимога Part-145).',
+          'Tool Crib із цифровим обліком каліброваного спецобладнання та динамометричних ключів.'
+        ]
+      },
+      offices: {
+        tag: 'ENGINEERING & QUALITY',
+        title: 'Офіси, планування та QA (Мезонін)',
+        area: '800 м²',
+        items: [
+          'Відділ планування виробництва (Production Planning) та інженерна підтримка.',
+          'Quality Assurance / Compliance Monitoring (ULC / EASA Part-145 аудити).',
+          'Клієнтські офіси для представників авіакомпаній та лізингодавців (on-site reps).',
+          'Роздягальні, навчальний клас, зона відпочинку для 150–220 співробітників.'
+        ]
+      },
+      line: {
+        tag: 'APRON OPERATIONS',
+        title: 'Line Maintenance (Перон EPLL)',
+        area: 'Перон 24/7',
+        items: [
+          'Швидкий старт проєкту: запуск за 6–9 місяців ще до завершення будівництва ангару.',
+          'Повний спектр: Transit, Daily, Weekly, A-Checks, усунення дефектів (MEL/AOG).',
+          'Обладнання: 2× мобільні сервісні вени, GPU 400Hz, азотні/кисневі візки, трапи.'
+        ]
+      }
+    };
+
+    function renderZone(key) {
+      const z = ZONES[key];
+      document.getElementById('specTag').textContent = z.tag;
+      document.getElementById('specTitle').textContent = z.title;
+      document.getElementById('specArea').textContent = z.area;
+      document.getElementById('specList').innerHTML = z.items.map(i => `<li>${i}</li>`).join('');
+      document.querySelectorAll('.zone').forEach(el => el.classList.toggle('active', el.dataset.zone === key));
+    }
+    document.querySelectorAll('.zone').forEach(el => {
+      el.addEventListener('click', () => renderZone(el.dataset.zone));
+    });
+    renderZone('base');
+
+    // Financial Model
+    const inCapex = document.getElementById('inCapex');
+    const inRate = document.getElementById('inRate');
+    const inUtil = document.getElementById('inUtil');
+    const inPaint = document.getElementById('inPaint');
+    const inLine = document.getElementById('inLine');
+
+    function recalc() {
+      const capex = parseFloat(inCapex.value); // €M
+      const rate = parseFloat(inRate.value);   // €/hr
+      const util = parseFloat(inUtil.value) / 100;
+      const paintJobs = parseFloat(inPaint.value);
+      const lineChecks = parseFloat(inLine.value);
+
+      document.getElementById('valCapex').textContent = `€${capex.toFixed(1)}M`;
+      document.getElementById('valRate').textContent = `€${rate} / год`;
+      document.getElementById('valUtil').textContent = `${Math.round(util * 100)}%`;
+      document.getElementById('valPaint').textContent = `${paintJobs} бортів`;
+      document.getElementById('valLine').textContent = `${lineChecks} / міс`;
+
+      // Revenues (€M)
+      const baseMH = 3 * 48000 * util; // 3 bays, 48k MH/yr/bay max
+      const baseRev = (baseMH * rate) / 1e6;
+      const paintRev = (paintJobs * 110000) / 1e6;
+      const lineRev = (lineChecks * 12 * 1200) / 1e6;
+      const totalRev = baseRev + paintRev + lineRev;
+
+      const ebitdaMargin = 0.28;
+      const ebitda = totalRev * ebitdaMargin;
+
+      // 10-year cumulative cashflow (Y1: -capex + 0.35*ebitda ramp, Y2: 0.75*ebitda, Y3-10: 1.0*ebitda)
+      const years = [];
+      let cum = -capex;
+      let payback = null;
+      for (let y = 1; y <= 10; y++) {
+        const ramp = y === 1 ? 0.35 : (y === 2 ? 0.75 : 1.0);
+        const cf = ebitda * ramp;
+        const prev = cum;
+        cum += cf;
+        if (payback === null && cum >= 0) {
+          payback = (y - 1) + (-prev / cf);
+        }
+        years.push({ y, cum });
+      }
+
+      document.getElementById('outRev').textContent = `€${totalRev.toFixed(1)}M`;
+      document.getElementById('outEbitda').textContent = `€${ebitda.toFixed(1)}M`;
+      document.getElementById('outPayback').textContent = payback ? `${payback.toFixed(1)} р.` : '> 10 р.';
+      const lastCum = years[9].cum;
+      document.getElementById('outCum10').textContent = `${lastCum >= 0 ? '+' : ''}€${lastCum.toFixed(1)}M`;
+      document.getElementById('outCum10').style.color = lastCum >= 0 ? 'var(--green)' : '#f87171';
+
+      // Draw SVG chart
+      const svg = document.getElementById('cashChart');
+      const maxAbs = Math.max(capex, Math.abs(lastCum), 10);
+      const zeroY = 105;
+      const scale = 75 / maxAbs;
+      let html = `<line x1="20" y1="${zeroY}" x2="545" y2="${zeroY}" stroke="#475569" stroke-width="1" stroke-dasharray="4 3"/>`;
+      years.forEach((pt, idx) => {
+        const x = 32 + idx * 51;
+        const h = Math.abs(pt.cum) * scale;
+        const y = pt.cum >= 0 ? zeroY - h : zeroY;
+        const color = pt.cum >= 0 ? '#22c55e' : '#38bdf8';
+        html += `<rect x="${x}" y="${y}" width="32" height="${Math.max(h, 2)}" rx="4" fill="${color}" opacity="0.88"/>`;
+        html += `<text x="${x + 16}" y="182" text-anchor="middle" fill="#94a3b8" font-size="10">Y${pt.y}</text>`;
+        const lblY = pt.cum >= 0 ? y - 5 : y + h + 11;
+        html += `<text x="${x + 16}" y="${lblY}" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="700">${pt.cum >= 0 ? '+' : ''}${pt.cum.toFixed(0)}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    [inCapex, inRate, inUtil, inPaint, inLine].forEach(el => el.addEventListener('input', recalc));
+    recalc();
+
+    // Multi-language dictionary (UA / EN / PL)
+    const I18N = {
+      uk: {
+        nav_airport: 'Аеропорт EPLL', nav_blueprint: 'План ангару', nav_finance: 'Фінмодель', nav_roadmap: 'Дорожня карта',
+        hero_pill: 'Greenfield • EASA Part-145 (ULC Poland) • Narrow-Body',
+        hero_title: 'Авіаційний MRO-комплекс у Лодзі: 10 000 м² + Paint Bay + Line',
+        hero_sub: 'Інтерактивна інженерно-фінансова концепція для команди проєкту (Іван та Олег): 3 лінії Base Maintenance (A320 / B737 NG & MAX), герметичний Paint Bay, повний комплект цехів та перонний Line Maintenance.',
+        kpi_area: 'Ангар (125 × 80 м)', kpi_bays: 'Base + Paint Bay', kpi_rwy: 'ЗПС EPLL (RWY 07/25)', kpi_cert: 'ULC Poland / EASA',
+        tab_ext: "Екстер'єр + Line Apron", tab_int: "Інтер'єр + Paint Bay",
+        sec_airport: 'Локація: Łódź Władysław Reymont Airport (EPLL / LCJ)',
+        sec_airport_desc: 'Фактичні технічні параметри аеродрому та стратегічні переваги для Greenfield MRO.',
+        card_rwy_t: 'ЗПС та навігація', card_loc_t: 'Логістика та кадри', card_scope_t: 'Конфігурація за брифом',
+        sec_bp: 'Інтерактивний план ангару 10 000 м² (125 × 80 м)',
+        sec_bp_desc: 'Натисніть на будь-яку зону на схемі, щоб побачити площу, обладнання та вимоги EASA Part-145.',
+        sec_fin: 'Інтерактивна фінансова модель (CAPEX / EBITDA / Payback)',
+        sec_fin_desc: 'Крутіть повзунки — модель миттєво перераховує виручку, EBITDA та окупність на 10 років.',
+        sl_capex: 'CAPEX (Greenfield + Paint Bay + Доки)', sl_rate: 'Ставка Man-Hour (Base Maintenance)',
+        sl_util: 'Завантаження 3-х ліній ангару', sl_paint: 'Фарбування літаків (Paint Bay / рік)', sl_line: 'Line Maintenance (обслуговувань / міс)',
+        kpi_rev: 'Річна виручка (при виході на потужність)', kpi_ebitda: 'Річна EBITDA (~28%)',
+        kpi_payback: 'Окупність (Payback Period)', kpi_cum10: 'Накопичений чистий потік (10 років)',
+        chart_title: 'Накопичений грошовий потік (Cumulative Cashflow, €M) — Роки 1–10',
+        sec_road: 'Дорожня карта Greenfield-запуску (0 → 36 місяців)',
+        sec_road_desc: 'Поетапний вихід на виручку: спочатку Line Maintenance (ранній кешфлоу), паралельно будівництво ангару.',
+        p1_t: 'Земля, проєкт та ULC', p2_t: 'Старт Line + Будівництво', p3_t: 'Доки, Paint Bay та кадри', p4_t: 'Аудит Base + Перший C-Check'
+      },
+      en: {
+        nav_airport: 'EPLL Airport', nav_blueprint: 'Hangar Plan', nav_finance: 'Financial Model', nav_roadmap: 'Roadmap',
+        hero_pill: 'Greenfield • EASA Part-145 (ULC Poland) • Narrow-Body',
+        hero_title: 'Łódź Aviation MRO Complex: 10,000 m² + Paint Bay + Line',
+        hero_sub: 'Interactive engineering & financial concept for the project team (Ivan & Oleg): 3 Base Maintenance lines (A320 / B737 NG & MAX), dedicated Paint Bay, full backshops, and apron Line Maintenance.',
+        kpi_area: 'Hangar (125 × 80 m)', kpi_bays: 'Base + Paint Bay', kpi_rwy: 'EPLL Runway 07/25', kpi_cert: 'ULC Poland / EASA',
+        tab_ext: 'Exterior + Line Apron', tab_int: 'Interior + Paint Bay',
+        sec_airport: 'Location: Łódź Władysław Reymont Airport (EPLL / LCJ)',
+        sec_airport_desc: 'Verified airfield specifications and strategic advantages for a Greenfield MRO.',
+        card_rwy_t: 'Runway & NavAids', card_loc_t: 'Logistics & Workforce', card_scope_t: 'Project Scope',
+        sec_bp: 'Interactive 10,000 m² Hangar Layout (125 × 80 m)',
+        sec_bp_desc: 'Click any zone on the blueprint to inspect area, tooling, and EASA Part-145 requirements.',
+        sec_fin: 'Interactive Financial Model (CAPEX / EBITDA / Payback)',
+        sec_fin_desc: 'Adjust the sliders to recalculate annual revenue, EBITDA, and 10-year cashflow in real time.',
+        sl_capex: 'CAPEX (Greenfield + Paint Bay + Docks)', sl_rate: 'Man-Hour Rate (Base Maintenance)',
+        sl_util: '3-Bay Hangar Utilization', sl_paint: 'Aircraft Painting (Paint Bay / year)', sl_line: 'Line Maintenance (checks / month)',
+        kpi_rev: 'Annual Revenue (at full capacity)', kpi_ebitda: 'Annual EBITDA (~28%)',
+        kpi_payback: 'Payback Period', kpi_cum10: '10-Year Cumulative Cashflow',
+        chart_title: 'Cumulative Cashflow (€M) — Years 1–10',
+        sec_road: 'Greenfield Launch Roadmap (0 → 36 Months)',
+        sec_road_desc: 'Phased revenue ramp: early Line Maintenance cashflow in parallel with hangar construction.',
+        p1_t: 'Land, Design & ULC', p2_t: 'Line Launch + Construction', p3_t: 'Docks, Paint Bay & Staffing', p4_t: 'Base Audit + First C-Check'
+      },
+      pl: {
+        nav_airport: 'Lotnisko EPLL', nav_blueprint: 'Plan hangaru', nav_finance: 'Model finansowy', nav_roadmap: 'Harmonogram',
+        hero_pill: 'Greenfield • EASA Part-145 (ULC Polska) • Narrow-Body',
+        hero_title: 'Kompleks MRO w Łodzi: 10 000 m² + Paint Bay + Line',
+        hero_sub: 'Interaktywna koncepcja inżynieryjno-finansowa dla zespołu (Iwan i Oleg): 3 linie Base Maintenance (A320 / B737 NG & MAX), hermetyczna malarnia (Paint Bay), warsztaty oraz Line Maintenance.',
+        kpi_area: 'Hangar (125 × 80 m)', kpi_bays: 'Base + Paint Bay', kpi_rwy: 'Pas EPLL (RWY 07/25)', kpi_cert: 'ULC Polska / EASA',
+        tab_ext: 'Zewnątrz + Płyta Line', tab_int: 'Wnętrze + Paint Bay',
+        sec_airport: 'Lokalizacja: Port Lotniczy Łódź im. Wł. Reymonta (EPLL / LCJ)',
+        sec_airport_desc: 'Rzeczywiste parametry lotniska oraz przewagi strategiczne dla inwestycji Greenfield MRO.',
+        card_rwy_t: 'Pas startowy i nawigacja', card_loc_t: 'Logistyka i kadry', card_scope_t: 'Zakres projektu',
+        sec_bp: 'Interaktywny plan hangaru 10 000 m² (125 × 80 m)',
+        sec_bp_desc: 'Kliknij dowolną strefę na schemacie, aby zobaczyć powierzchnię, wyposażenie i wymagania EASA Part-145.',
+        sec_fin: 'Interaktywny model finansowy (CAPEX / EBITDA / Payback)',
+        sec_fin_desc: 'Przesuwaj suwaki — model natychmiast przelicza przychody, EBITDA i zwrot z inwestycji na 10 lat.',
+        sl_capex: 'CAPEX (Greenfield + Paint Bay + Doki)', sl_rate: 'Stawka Man-Hour (Base Maintenance)',
+        sl_util: 'Obłożenie 3 linii hangaru', sl_paint: 'Malowanie samolotów (Paint Bay / rok)', sl_line: 'Line Maintenance (przeglądy / mies.)',
+        kpi_rev: 'Roczny przychód (pełna moc)', kpi_ebitda: 'Roczna EBITDA (~28%)',
+        kpi_payback: 'Okres zwrotu (Payback)', kpi_cum10: 'Skumulowany przepływ (10 lat)',
+        chart_title: 'Skumulowany przepływ pieniężny (€M) — Lata 1–10',
+        sec_road: 'Harmonogram uruchomienia Greenfield (0 → 36 miesięcy)',
+        sec_road_desc: 'Etapowe uruchamianie przychodów: szybki start Line Maintenance równolegle z budową hangaru.',
+        p1_t: 'Grunt, projekt i ULC', p2_t: 'Start Line + Budowa', p3_t: 'Doki, Paint Bay i kadry', p4_t: 'Audyt Base + Pierwszy C-Check'
+      }
+    };
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+      });
+    });
+
+    // Interactive Satellite Map of EPLL with Highlighted MRO Lease Zones
+    if (window.L && document.getElementById('epllMap')) {
+      const map = L.map('epllMap', { scrollWheelZoom: false }).setView([51.7232, 19.3985], 15);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Esri Satellite • AIP Poland EPLL'
+      }).addTo(map);
+
+      // Runway 07/25 (2,500 x 45 m)
+      L.polyline([[51.7165, 19.3720], [51.7236, 19.4063]], {
+        color: '#38bdf8', weight: 5, opacity: 0.9
+      }).addTo(map).bindPopup('<b>ЗПС 07/25 (EPLL)</b><br>2 500 × 45 м, асфальтобетон<br>ILS CAT I (RWY 25)');
+
+      // TWY C (Concrete PCN 74)
+      L.polyline([[51.7219, 19.3981], [51.7252, 19.4005]], {
+        color: '#fde047', weight: 4, dashArray: '6 4'
+      }).addTo(map).bindPopup('<b>TWY C (Рульожка C)</b><br>23 м бетон • <b>PCN 74 R/B/W/T</b><br>Прямий заїзд важких ПС на перон');
+
+      // Zone A: Primary Candidate MRO Plot (North-West of Apron 2, direct TWY C access)
+      L.polygon([
+        [51.7253, 19.3965],
+        [51.7267, 19.3965],
+        [51.7267, 19.4002],
+        [51.7253, 19.4002]
+      ], {
+        color: '#22c55e', fillColor: '#22c55e', fillOpacity: 0.32, weight: 2.5
+      }).addTo(map).bindPopup('<b>🟢 ЗОНА A — Пріоритет під ангар 10 000 м²</b><br>Площа ділянки: ~2.0–2.5 га (Airside)<br>Виїзд: прямий на TWY C (PCN 74) + Apron 2<br>Заїзд авто: вул. Maczka / S14');
+
+      // Zone B: Eastern Airside / ALL4JETS Cluster
+      L.polygon([
+        [51.7248, 19.4038],
+        [51.7262, 19.4038],
+        [51.7262, 19.4068],
+        [51.7248, 19.4068]
+      ], {
+        color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.30, weight: 2.5
+      }).addTo(map).bindPopup('<b>🟠 ЗОНА B — Східний периметр (район ALL4JETS)</b><br>Поруч Apron 1 та TWY A (PCN 31)<br>Потенційна зона розширення MRO-кластеру');
+    }
+  </script>
+</body>
+</html>
